@@ -15,6 +15,7 @@ export const AUTHOR = {
     'https://github.com/elzobrito',
     'https://www.linkedin.com/in/elzobrito',
     'https://twitter.com/elzobrito',
+    'https://scholar.google.com/citations?user=hSP8J9EAAAAJ',
   ],
 } as const;
 
