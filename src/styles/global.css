@@ -48,7 +48,11 @@ button, a { -webkit-tap-highlight-color: transparent; }
 .meta { font-family: var(--mono); color: var(--muted); font-size: .78rem; }
 @media (max-width: 800px) {
   .site-header { grid-template-columns: 1fr auto; min-height: 64px; }
-  .site-header nav { display: none; }
+  .site-header { padding-bottom: .2rem; }
+  .site-header nav { grid-column: 1 / -1; grid-row: 2; gap: 1.1rem; overflow-x: auto; padding-bottom: .55rem; font-size: .86rem; white-space: nowrap; scrollbar-width: none; }
+  .site-header nav::-webkit-scrollbar { display: none; }
+  /* The header grows a nav row on mobile; keep the ESAA section nav in flow instead of sticking under it. */
+  .esaa-nav { position: static !important; }
   .language { display: none; }
   .grid { grid-template-columns: 1fr; }
   .section-heading { grid-template-columns: 1fr; }

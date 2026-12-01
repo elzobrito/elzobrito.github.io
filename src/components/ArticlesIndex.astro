@@ -1,39 +1,92 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { scholarMetrics, scholarProfile, scholarPublications } from '../data/scholar-publications';
+import { scholarMetrics, scholarProfile, scholarPublications, scholarSnapshot } from '../data/scholar-publications';
+import { arxivAbs, arxivAuthorSearch, arxivPapers, arxivPdf } from '../data/arxiv-papers';
 import type { Locale } from '../i18n';
 
 const { locale } = Astro.props as { locale: Locale };
 const pt = locale === 'pt';
 const publicationCount = scholarPublications.length;
+const sorted = [...scholarPublications].sort((a, b) => b.citations - a.citations || (b.year || '0').localeCompare(a.year || '0'));
+const fmtDate = (iso: string) => new Date(`${iso}T12:00:00Z`).toLocaleDateString(pt ? 'pt-BR' : 'en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+const snapshot = fmtDate(scholarSnapshot);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ItemList',
+  name: pt ? 'Preprints de Elzo Brito no arXiv' : 'Elzo Brito arXiv preprints',
+  itemListElement: arxivPapers.map((paper, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'ScholarlyArticle',
+      headline: paper.title,
+      url: arxivAbs(paper.id),
+      datePublished: paper.submitted,
+      author: { '@type': 'Person', name: 'Elzo Brito dos Santos Filho', url: 'https://elzobrito.com/' },
+      publisher: { '@type': 'Organization', name: 'arXiv' },
+      identifier: `arXiv:${paper.id}`,
+    },
+  })),
+};
 ---
 <BaseLayout
-  title={pt ? 'Artigos e publicações — Elzo Brito' : 'Articles and publications — Elzo Brito'}
-  description={pt ? 'Produção acadêmica de Elzo Brito dos Santos Filho, com links para os registros no Google Acadêmico.' : 'Academic publications by Elzo Brito dos Santos Filho, with links to their Google Scholar records.'}
+  title={pt ? 'Pesquisa e publicações — Elzo Brito' : 'Research and publications — Elzo Brito'}
+  description={pt ? `Preprints no arXiv e ${publicationCount} registros no Google Acadêmico de Elzo Brito dos Santos Filho: agentes de IA, governança, segurança e IA na educação.` : `arXiv preprints and ${publicationCount} Google Scholar records by Elzo Brito dos Santos Filho: AI agents, governance, security and AI in education.`}
   locale={locale}
   alternate={pt ? '/en/articles/' : '/artigos/'}
+  jsonLd={jsonLd}
 >
   <section class="articles-hero wrap">
     <div>
-      <p class="eyebrow">{pt ? 'Produção acadêmica' : 'Academic work'}</p>
+      <p class="eyebrow">{pt ? 'Pesquisa' : 'Research'}</p>
       <h1>{pt ? 'Pesquisa que conecta educação, IA e engenharia de sistemas.' : 'Research connecting education, AI, and systems engineering.'}</h1>
-      <p>{pt ? `A lista reúne todos os ${publicationCount} registros públicos do perfil, incluindo versões distintas indexadas pelo Google Acadêmico.` : `This list includes all ${publicationCount} public profile records, including distinct versions indexed by Google Scholar.`}</p>
-      <a class="button secondary" href={scholarProfile} target="_blank" rel="noreferrer">{pt ? 'Ver perfil no Google Acadêmico' : 'View Google Scholar profile'} ↗</a>
+      <p>{pt ? `${arxivPapers.length} preprints no arXiv sobre governança, memória e segurança de agentes de IA, e ${publicationCount} registros no Google Acadêmico, incluindo trabalhos sobre IA na educação.` : `${arxivPapers.length} arXiv preprints on governance, memory and security for AI agents, and ${publicationCount} Google Scholar records, including work on AI in education.`}</p>
+      <div class="actions">
+        <a class="button" href={arxivAuthorSearch} target="_blank" rel="noreferrer">{pt ? 'Ver no arXiv' : 'View on arXiv'} ↗</a>
+        <a class="button secondary" href={scholarProfile} target="_blank" rel="noreferrer">{pt ? 'Perfil no Google Acadêmico' : 'Google Scholar profile'} ↗</a>
+      </div>
     </div>
-    <dl class="scholar-stats" aria-label={pt ? 'Indicadores do Google Acadêmico' : 'Google Scholar metrics'}>
-      <div><dt>{pt ? 'Publicações' : 'Publications'}</dt><dd>{publicationCount}</dd></div>
+    <dl class="scholar-stats" aria-label={pt ? 'Indicadores de pesquisa' : 'Research metrics'}>
+      <div><dt>{pt ? 'Preprints arXiv' : 'arXiv preprints'}</dt><dd>{arxivPapers.length}</dd></div>
       <div><dt>{pt ? 'Citações' : 'Citations'}</dt><dd>{scholarMetrics.citations}</dd></div>
       <div><dt>{pt ? 'Índice h' : 'h-index'}</dt><dd>{scholarMetrics.hIndex}</dd></div>
-      <div><dt>Índice i10</dt><dd>{scholarMetrics.i10Index}</dd></div>
+      <div><dt>{pt ? 'Índice i10' : 'i10-index'}</dt><dd>{scholarMetrics.i10Index}</dd></div>
     </dl>
   </section>
 
-  <section class="wrap publication-list" aria-label={pt ? 'Lista de publicações' : 'Publication list'}>
-    {scholarPublications.map((publication, index) => (
+  <section class="wrap arxiv-section" id="arxiv" aria-labelledby="arxiv-title">
+    <div class="section-head">
+      <p class="eyebrow">01 — arXiv</p>
+      <h2 id="arxiv-title">{pt ? 'Preprints' : 'Preprints'}</h2>
+      <p>{pt ? 'Todos de autoria única, do mais recente ao mais antigo.' : 'All single-author, newest first.'}</p>
+    </div>
+    <div class="arxiv-grid">
+      {arxivPapers.map((paper, i) => (
+        <article class:list={['arxiv-card', { lead: i === 0 }]}>
+          <p class="arxiv-meta"><span class="cat">{paper.category}</span><span>arXiv:{paper.id}</span><span>{fmtDate(paper.submitted)}</span></p>
+          <h3><a href={arxivAbs(paper.id)} target="_blank" rel="noreferrer">{paper.title}</a></h3>
+          <p>{paper.summary[locale]}</p>
+          <div class="arxiv-links">
+            <a href={arxivAbs(paper.id)} target="_blank" rel="noreferrer">{pt ? 'Resumo' : 'Abstract'} ↗</a>
+            <a href={arxivPdf(paper.id)} target="_blank" rel="noreferrer">PDF ↗</a>
+            {paper.code && <a href={paper.code} target="_blank" rel="noreferrer">{pt ? 'Código' : 'Code'} ↗</a>}
+          </div>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap publication-list" id="scholar" aria-labelledby="scholar-title">
+    <div class="section-head">
+      <p class="eyebrow">02 — Google {pt ? 'Acadêmico' : 'Scholar'}</p>
+      <h2 id="scholar-title">{pt ? 'Todas as publicações' : 'All publications'}</h2>
+      <p>{pt ? `${publicationCount} registros ordenados por citações, incluindo versões distintas indexadas. Números de ${snapshot}.` : `${publicationCount} records sorted by citations, including distinct indexed versions. Figures as of ${snapshot}.`}</p>
+    </div>
+    {sorted.map((publication, index) => (
       <article class="publication-card">
         <span class="publication-number">{String(index + 1).padStart(2, '0')}</span>
         <div>
-          <p class="publication-meta">{publication.year || (pt ? 'Ano não informado' : 'Year not listed')} · {publication.citations} {publication.citations === 1 ? (pt ? 'citação' : 'citation') : (pt ? 'citações' : 'citations')}</p>
+          <p class="publication-meta">{publication.year || (pt ? 'Ano não informado' : 'Year not listed')} · {publication.citations} {publication.citations === 1 ? (pt ? 'citação' : 'citation') : (pt ? 'citações' : 'citations')}{/arxiv/i.test(publication.venue) && <span class="badge">arXiv</span>}</p>
           <h2><a href={publication.url} target="_blank" rel="noreferrer">{publication.title}</a></h2>
           <p>{publication.authors}</p>
           <p class="publication-venue">{publication.venue}</p>
@@ -61,4 +114,17 @@ const publicationCount = scholarPublications.length;
   .publication-venue{font-style:italic}.publication-link{font-size:1.6rem;text-decoration:none}
   @media(max-width:800px){.articles-hero{grid-template-columns:1fr;gap:2rem;padding-block:5rem}.scholar-stats{display:grid;grid-template-columns:repeat(2,1fr);border-left:0;border-top:1px solid var(--line)}.scholar-stats div{padding:1rem .5rem}.scholar-stats dd{font-size:2rem}.publication-card{grid-template-columns:32px minmax(0,1fr)}.publication-link{display:none}}
   @media(max-width:520px){.scholar-stats{grid-template-columns:1fr}.articles-hero h1{font-size:clamp(2.8rem,15vw,4.5rem)}}
+  .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,380px);gap:.5rem 2rem;align-items:end;margin-bottom:2rem}.section-head .eyebrow{grid-column:1/-1;margin:0}.section-head h2{font-family:var(--serif);font-size:clamp(2.2rem,5vw,4rem);letter-spacing:-.04em;line-height:1;margin:0}.section-head>p:last-child{color:var(--muted);margin:0}
+  .arxiv-section{padding-block:4rem 2rem;scroll-margin-top:90px}.publication-list{scroll-margin-top:90px}
+  .arxiv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
+  .arxiv-card{display:flex;flex-direction:column;gap:.8rem;padding:1.5rem;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:inset 0 4px 0 #b31b1b}
+  :global(:root[data-theme="dark"]) .arxiv-card{box-shadow:inset 0 4px 0 #f07a7a}
+  .arxiv-card.lead{grid-column:span 2}.arxiv-card.lead h3{font-size:clamp(1.5rem,2.6vw,2.1rem)}
+  .arxiv-meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:0}.arxiv-meta .cat{color:var(--accent);font-weight:700}
+  .arxiv-card h3{font-family:var(--serif);font-size:1.3rem;line-height:1.15;margin:0}.arxiv-card h3 a{text-decoration:none}.arxiv-card h3 a:hover{text-decoration:underline}
+  .arxiv-card>p:not(.arxiv-meta){color:var(--muted);margin:0;flex:1;font-size:.95rem}
+  .arxiv-links{display:flex;flex-wrap:wrap;gap:1rem;padding-top:.8rem;border-top:1px solid var(--line);font-weight:700;font-size:.9rem}.arxiv-links a{text-decoration:none}.arxiv-links a:hover{color:var(--accent)}
+  .badge{margin-left:.6rem;padding:.1rem .4rem;border:1px solid var(--line);border-radius:4px;color:var(--accent)}
+  @media(max-width:960px){.arxiv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media(max-width:700px){.arxiv-grid,.section-head{grid-template-columns:1fr}.arxiv-card.lead{grid-column:auto}}
 </style>
