@@ -175,8 +175,8 @@ const blogPosting = {
     display: flex;
     flex-wrap: wrap;
     gap: 0.45rem;
-    font-family: var(--mono);
-    font-size: 0.68rem;
+    font-weight: 600;
+    font-size: 0.85rem;
     color: var(--muted);
     margin: 2rem 0 1rem;
   }
@@ -190,8 +190,8 @@ const blogPosting = {
     white-space: nowrap;
   }
   .back {
-    font-family: var(--mono);
-    font-size: 0.75rem;
+    font-weight: 700;
+    font-size: 0.9rem;
     text-decoration: none;
   }
   .prose header {
@@ -205,8 +205,9 @@ const blogPosting = {
     text-decoration: none;
   }
   .article-body :global(h2) {
-    font-family: var(--serif);
-    font-size: 2.3rem;
+    font-weight: 800;
+    font-size: clamp(1.5rem, 3vw, 1.9rem);
+    letter-spacing: -.02em;
   }
   .article-body :global(p) {
     line-height: 1.85;
@@ -225,8 +226,8 @@ const blogPosting = {
     border-top: 1px solid var(--line);
   }
   .related h2 {
-    font-family: var(--serif);
-    font-size: 2rem;
+    font-weight: 800;
+    font-size: 1.6rem;
     margin-bottom: 1.5rem;
   }
   .related ul {
@@ -236,8 +237,8 @@ const blogPosting = {
     gap: 1.5rem;
   }
   .related a {
-    font-family: var(--serif);
-    font-size: 1.35rem;
+    font-weight: 800;
+    font-size: 1.2rem;
     text-decoration: none;
   }
   .related p {

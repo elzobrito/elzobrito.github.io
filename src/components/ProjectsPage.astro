@@ -37,7 +37,7 @@ const byGroup = groupOrder.map((g) => ({ id: g, meta: groups[g], items: projects
 
   <section class="wrap laco-feature" id="apps" aria-labelledby="laco-title">
     <div class="laco-copy">
-      <span class="tag">{laco.tag} · {groups.apps[locale].toUpperCase()}</span>
+      <span class="tag">{laco.tag} · {groups.apps[locale]}</span>
       <h2 id="laco-title">{laco.name}</h2>
       <p>{laco.summary[locale]}</p>
       <ul class="stack">{laco.stack.map((s) => <li>{s}</li>)}</ul>
@@ -79,24 +79,26 @@ const byGroup = groupOrder.map((g) => ({ id: g, meta: groups[g], items: projects
 <style>
   .projects-hero { min-height: auto; padding-block: 6rem 3rem; }
   .group-index { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.5rem; }
-  .group-index a { font-family: var(--mono); font-size: .72rem; text-decoration: none; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; }
+  .group-index a { font-weight: 700; font-size: .9rem; text-decoration: none; padding: .45rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
   .group-index a:hover { border-color: var(--accent); color: var(--accent); }
-  .laco-feature { --laco: #b83a4b; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); gap: 2rem; align-items: center; padding: clamp(1.5rem,4vw,3.5rem); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(135deg, color-mix(in srgb, var(--laco) 10%, var(--surface)), var(--surface)); box-shadow: inset 0 5px 0 var(--laco); scroll-margin-top: 100px; }
+  .laco-feature { --laco: #b83a4b; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); gap: 2rem; align-items: center; padding: clamp(1.5rem,4vw,3.5rem); border-radius: var(--radius-lg); background: var(--coral-bg); color: var(--coral-ink); scroll-margin-top: 100px; }
   :global(:root[data-theme="dark"]) .laco-feature { --laco: #ec8a98; }
-  .laco-copy h2 { font-family: var(--serif); font-size: clamp(2.6rem,6vw,5rem); letter-spacing: -.05em; line-height: .95; margin: 1rem 0; }
-  .laco-copy > p { font-size: clamp(1.05rem,1.6vw,1.3rem); color: var(--muted); max-width: 620px; }
+  .laco-copy h2 { font-weight: 800; font-size: clamp(2.2rem,4.5vw,3.6rem); letter-spacing: -.03em; line-height: 1.05; margin: 1rem 0; }
+  .laco-copy .tag { background: var(--coral-chip); color: var(--coral-ink); }
+  .laco-copy .stack li { color: var(--coral-ink); background: var(--coral-chip); }
+  .laco-copy > p { font-size: clamp(1.05rem,1.6vw,1.25rem); max-width: 620px; }
   .laco-button { background: var(--laco); border-color: var(--laco); color: #fff; }
   .laco-art { display: grid; place-items: center; }
   .ring { position: relative; width: min(240px, 60vw); aspect-ratio: 1; border: 2px dashed color-mix(in srgb, var(--laco) 60%, transparent); border-radius: 50%; }
-  .ring span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--mono); font-weight: 700; transform: rotate(calc(var(--i) * 72deg - 90deg)) translate(min(120px, 30vw)) rotate(calc(var(--i) * -72deg + 90deg)); }
-  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 3.5rem; color: var(--laco); }
+  .ring span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; transform: rotate(calc(var(--i) * 72deg - 90deg)) translate(min(120px, 30vw)) rotate(calc(var(--i) * -72deg + 90deg)); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 3.5rem; color: var(--laco); }
   .project-group { scroll-margin-top: 80px; }
   .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
-  .project-card { display: flex; flex-direction: column; gap: .8rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
-  .project-card h3 { font-size: 1.4rem; line-height: 1.15; margin: .4rem 0 0; }
+  .project-card { display: flex; flex-direction: column; gap: .8rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
+  .project-card h3 { font-weight: 800; font-size: 1.3rem; line-height: 1.15; margin: .4rem 0 0; }
   .project-card > p { color: var(--muted); margin: 0; flex: 1; }
   .stack { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .4rem 0 0; }
-  .stack li { font-family: var(--mono); font-size: .66rem; color: var(--muted); background: color-mix(in srgb, var(--line) 45%, transparent); padding: .2rem .45rem; border-radius: 4px; }
+  .stack li { font-size: .78rem; font-weight: 600; color: var(--muted); background: color-mix(in srgb, var(--line) 60%, transparent); padding: .15rem .55rem; border-radius: 999px; }
   .project-links { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-weight: 700; font-size: .92rem; }
   .project-links a { text-decoration: none; }
   .project-links a:hover { color: var(--accent); }
