@@ -8,12 +8,12 @@ const p = paths[locale];
 <a class="skip-link" href="#conteudo">{t.skip}</a>
 <header class:list={["site-header", { "esaa-header": section === 'esaa' }]}>
   <a class="brand" href={p.home} aria-label="Elzo Brito — início">
-    <span class="brand-mark" aria-hidden="true">EB</span><span>Elzo Brito</span>
+    <span>elzo</span><span class="brand-dot" aria-hidden="true">.</span>
   </a>
   <nav aria-label={locale === 'pt' ? 'Navegação principal' : 'Main navigation'}>
+    <a href={p.blog}>{t.nav.blog}</a>
     <a href={p.projects}>{t.nav.projects}</a>
     <a class="nav-esaa" href={p.esaa}>ESAA</a>
-    <a href={p.blog}>{t.nav.blog}</a>
     <a href={p.articles}>{t.nav.articles}</a>
     <a href={p.consulting}>{t.nav.consulting}</a>
   </nav>
