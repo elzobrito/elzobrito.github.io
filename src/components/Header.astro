@@ -11,11 +11,11 @@ const p = paths[locale];
     <span class="brand-mark" aria-hidden="true">EB</span><span>Elzo Brito</span>
   </a>
   <nav aria-label={locale === 'pt' ? 'Navegação principal' : 'Main navigation'}>
-    <a href={`${p.home}#projetos`}>{t.nav.projects}</a>
-    <a href={p.consulting}>{t.nav.consulting}</a>
-    <a href={p.articles}>{t.nav.articles}</a>
-    <a href={p.blog}>{t.nav.blog}</a>
+    <a href={p.projects}>{t.nav.projects}</a>
     <a class="nav-esaa" href={p.esaa}>ESAA</a>
+    <a href={p.blog}>{t.nav.blog}</a>
+    <a href={p.articles}>{t.nav.articles}</a>
+    <a href={p.consulting}>{t.nav.consulting}</a>
   </nav>
   <div class="header-actions">
     <a class="language" href={alternate} hreflang={locale === 'pt' ? 'en' : 'pt'}>{t.language}</a>

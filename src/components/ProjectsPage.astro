@@ -1,0 +1,105 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import type { Locale } from '../i18n';
+import { groupOrder, groups, localHref, projectPaths, projects } from '../data/projects';
+const { locale } = Astro.props as { locale: Locale };
+const pt = locale === 'pt';
+const pp = projectPaths[locale];
+const c = pt ? {
+  title: 'Projetos — Elzo Brito',
+  description: 'Aplicativos, protocolos, ferramentas e material didático de Elzo Brito: Laço Secreto, ESAA, md-studio, rag-sqlite e outros projetos abertos.',
+  alternate: '/en/projects/', eyebrow: 'Projetos',
+  headline: 'Coisas que funcionam fora do slide.',
+  lede: 'Aplicativos no ar, protocolos para agentes, ferramentas locais e material de aula. Tudo com código aberto ou pronto para usar.',
+  index: 'Neste catálogo', how: 'Como funciona',
+} : {
+  title: 'Projects — Elzo Brito',
+  description: 'Apps, protocols, tools and teaching material by Elzo Brito: Laço Secreto, ESAA, md-studio, rag-sqlite and other open projects.',
+  alternate: '/projetos/', eyebrow: 'Projects',
+  headline: 'Things that work beyond the slide.',
+  lede: 'Live apps, protocols for agents, local tools and classroom material. Everything is open source or ready to use.',
+  index: 'In this catalog', how: 'How it works',
+};
+const laco = projects.find((p) => p.id === 'laco-secreto')!;
+const byGroup = groupOrder.map((g) => ({ id: g, meta: groups[g], items: projects.filter((p) => p.group === g && p.id !== 'laco-secreto') }))
+  .filter((g) => g.items.length > 0);
+---
+<BaseLayout title={c.title} description={c.description} locale={locale} alternate={c.alternate}>
+  <section class="hero wrap projects-hero">
+    <p class="eyebrow">{c.eyebrow}</p>
+    <h1>{c.headline}</h1>
+    <p class="lede">{c.lede}</p>
+    <nav class="group-index" aria-label={c.index}>
+      <a href="#apps">{groups.apps[locale]}</a>
+      {byGroup.map((g) => <a href={`#${g.id}`}>{g.meta[locale]}</a>)}
+    </nav>
+  </section>
+
+  <section class="wrap laco-feature" id="apps" aria-labelledby="laco-title">
+    <div class="laco-copy">
+      <span class="tag">{laco.tag} · {groups.apps[locale].toUpperCase()}</span>
+      <h2 id="laco-title">{laco.name}</h2>
+      <p>{laco.summary[locale]}</p>
+      <ul class="stack">{laco.stack.map((s) => <li>{s}</li>)}</ul>
+      <div class="actions">
+        <a class="button laco-button" href="https://laco.elzobrito.com">{pt ? 'Abrir o app' : 'Open the app'} <span aria-hidden="true">↗</span></a>
+        <a class="button secondary" href={pp.laco}>{c.how}</a>
+      </div>
+    </div>
+    <div class="laco-art" aria-hidden="true">
+      <div class="ring">
+        <span style="--i:0">A</span><span style="--i:1">B</span><span style="--i:2">C</span><span style="--i:3">D</span><span style="--i:4">E</span>
+        <b>1</b>
+      </div>
+    </div>
+  </section>
+
+  {byGroup.map((g) => (
+    <section class="section wrap project-group" id={g.id}>
+      <div class="section-heading">
+        <div><p class="eyebrow">{g.items.length} {pt ? (g.items.length === 1 ? 'projeto' : 'projetos') : (g.items.length === 1 ? 'project' : 'projects')}</p><h2>{g.meta[locale]}</h2></div>
+        <p>{g.meta.text[locale]}</p>
+      </div>
+      <div class="project-grid">
+        {g.items.map((p) => (
+          <article class="project-card">
+            <span class="tag">{p.tag}</span>
+            <h3>{p.name}</h3>
+            <p>{p.summary[locale]}</p>
+            <ul class="stack">{p.stack.map((s) => <li>{s}</li>)}</ul>
+            <div class="project-links">
+              {p.links.map((l) => <a href={localHref(l.href, locale)}>{l.label[locale]} {l.href.startsWith('http') ? '↗' : '→'}</a>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </section>
+  ))}
+</BaseLayout>
+<style>
+  .projects-hero { min-height: auto; padding-block: 6rem 3rem; }
+  .group-index { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.5rem; }
+  .group-index a { font-family: var(--mono); font-size: .72rem; text-decoration: none; padding: .45rem .8rem; border: 1px solid var(--line); border-radius: 999px; }
+  .group-index a:hover { border-color: var(--accent); color: var(--accent); }
+  .laco-feature { --laco: #b83a4b; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); gap: 2rem; align-items: center; padding: clamp(1.5rem,4vw,3.5rem); border: 1px solid var(--line); border-radius: 24px; background: linear-gradient(135deg, color-mix(in srgb, var(--laco) 10%, var(--surface)), var(--surface)); box-shadow: inset 0 5px 0 var(--laco); scroll-margin-top: 100px; }
+  :global(:root[data-theme="dark"]) .laco-feature { --laco: #ec8a98; }
+  .laco-copy h2 { font-family: var(--serif); font-size: clamp(2.6rem,6vw,5rem); letter-spacing: -.05em; line-height: .95; margin: 1rem 0; }
+  .laco-copy > p { font-size: clamp(1.05rem,1.6vw,1.3rem); color: var(--muted); max-width: 620px; }
+  .laco-button { background: var(--laco); border-color: var(--laco); color: #fff; }
+  .laco-art { display: grid; place-items: center; }
+  .ring { position: relative; width: min(240px, 60vw); aspect-ratio: 1; border: 2px dashed color-mix(in srgb, var(--laco) 60%, transparent); border-radius: 50%; }
+  .ring span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-family: var(--mono); font-weight: 700; transform: rotate(calc(var(--i) * 72deg - 90deg)) translate(min(120px, 30vw)) rotate(calc(var(--i) * -72deg + 90deg)); }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif); font-size: 3.5rem; color: var(--laco); }
+  .project-group { scroll-margin-top: 80px; }
+  .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
+  .project-card { display: flex; flex-direction: column; gap: .8rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: 18px; background: var(--surface); }
+  .project-card h3 { font-size: 1.4rem; line-height: 1.15; margin: .4rem 0 0; }
+  .project-card > p { color: var(--muted); margin: 0; flex: 1; }
+  .stack { list-style: none; display: flex; flex-wrap: wrap; gap: .35rem; padding: 0; margin: .4rem 0 0; }
+  .stack li { font-family: var(--mono); font-size: .66rem; color: var(--muted); background: color-mix(in srgb, var(--line) 45%, transparent); padding: .2rem .45rem; border-radius: 4px; }
+  .project-links { display: flex; flex-wrap: wrap; gap: 1rem; padding-top: .8rem; border-top: 1px solid var(--line); font-weight: 700; font-size: .92rem; }
+  .project-links a { text-decoration: none; }
+  .project-links a:hover { color: var(--accent); }
+  @media (max-width: 960px) { .project-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+  @media (max-width: 700px) { .project-grid, .laco-feature { grid-template-columns: 1fr; } .laco-art { order: -1; } .ring { width: 170px; } .ring span { width: 38px; height: 38px; margin: -19px; transform: rotate(calc(var(--i) * 72deg - 90deg)) translate(85px) rotate(calc(var(--i) * -72deg + 90deg)); } }
+</style>
