@@ -98,33 +98,33 @@ const jsonLd = {
 </BaseLayout>
 
 <style>
-  .articles-hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:4rem;align-items:end;padding-block:7rem;border-bottom:1px solid var(--line)}
-  .articles-hero h1{font-family:var(--serif);font-size:clamp(3rem,7vw,6.6rem);line-height:.92;letter-spacing:-.06em;max-width:980px;margin:1rem 0 2rem}
+  .articles-hero{display:grid;grid-template-columns:minmax(0,1fr) 260px;gap:4rem;align-items:end;padding-block:clamp(3.5rem,8vw,6rem) 3rem}
+  .articles-hero h1{font-weight:800;font-size:clamp(2.5rem,5.5vw,4.4rem);line-height:1.05;letter-spacing:-.03em;max-width:980px;margin:1rem 0 2rem}
   .articles-hero>div>p:not(.eyebrow){max-width:700px;font-size:1.2rem;color:var(--muted);margin-bottom:2rem}
-  .scholar-stats{margin:0;border-left:1px solid var(--line)}
-  .scholar-stats div{padding:1.2rem 0 1.2rem 1.5rem;border-bottom:1px solid var(--line)}
-  .scholar-stats dt{font-family:var(--mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--muted)}
-  .scholar-stats dd{font-family:var(--serif);font-size:2.8rem;line-height:1;margin:.35rem 0 0}
+  .scholar-stats{margin:0;display:grid;gap:.6rem}
+  .scholar-stats div{padding:.9rem 1.2rem;border-radius:var(--radius);background:var(--violet-bg);color:var(--violet-ink)}
+  .scholar-stats dt{font-size:.85rem;font-weight:700}
+  .scholar-stats dd{font-weight:800;font-size:2.2rem;line-height:1;margin:.25rem 0 0}
   .publication-list{padding-block:3rem}
   .publication-card{display:grid;grid-template-columns:48px minmax(0,1fr) 40px;gap:1.25rem;align-items:start;padding:2rem 0;border-bottom:1px solid var(--line)}
-  .publication-number,.publication-meta{font-family:var(--mono);font-size:.7rem;color:var(--muted)}
-  .publication-card h2{font-family:var(--serif);font-size:clamp(1.55rem,3vw,2.45rem);line-height:1.05;margin:.45rem 0 .75rem;max-width:900px}
+  .publication-number,.publication-meta{font-size:.85rem;font-weight:600;color:var(--muted)}
+  .publication-card h2{font-weight:800;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.2;margin:.45rem 0 .75rem;max-width:900px}
   .publication-card h2 a{text-decoration:none}.publication-card h2 a:hover{text-decoration:underline}
   .publication-card p{margin:.25rem 0;color:var(--muted);max-width:850px}
   .publication-venue{font-style:italic}.publication-link{font-size:1.6rem;text-decoration:none}
-  @media(max-width:800px){.articles-hero{grid-template-columns:1fr;gap:2rem;padding-block:5rem}.scholar-stats{display:grid;grid-template-columns:repeat(2,1fr);border-left:0;border-top:1px solid var(--line)}.scholar-stats div{padding:1rem .5rem}.scholar-stats dd{font-size:2rem}.publication-card{grid-template-columns:32px minmax(0,1fr)}.publication-link{display:none}}
+  @media(max-width:800px){.articles-hero{grid-template-columns:1fr;gap:2rem}.scholar-stats{grid-template-columns:repeat(2,1fr)}.scholar-stats dd{font-size:2rem}.publication-card{grid-template-columns:32px minmax(0,1fr)}.publication-link{display:none}}
   @media(max-width:520px){.scholar-stats{grid-template-columns:1fr}.articles-hero h1{font-size:clamp(2.8rem,15vw,4.5rem)}}
-  .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,380px);gap:.5rem 2rem;align-items:end;margin-bottom:2rem}.section-head .eyebrow{grid-column:1/-1;margin:0}.section-head h2{font-family:var(--serif);font-size:clamp(2.2rem,5vw,4rem);letter-spacing:-.04em;line-height:1;margin:0}.section-head>p:last-child{color:var(--muted);margin:0}
+  .section-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(240px,380px);gap:.5rem 2rem;align-items:end;margin-bottom:2rem}.section-head .eyebrow{grid-column:1/-1;margin:0}.section-head h2{font-weight:800;font-size:clamp(1.7rem,3.4vw,2.6rem);letter-spacing:-.025em;line-height:1.1;margin:0}.section-head>p:last-child{color:var(--muted);margin:0}
   .arxiv-section{padding-block:4rem 2rem;scroll-margin-top:90px}.publication-list{scroll-margin-top:90px}
   .arxiv-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1rem}
-  .arxiv-card{display:flex;flex-direction:column;gap:.8rem;padding:1.5rem;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:inset 0 4px 0 #b31b1b}
-  :global(:root[data-theme="dark"]) .arxiv-card{box-shadow:inset 0 4px 0 #f07a7a}
-  .arxiv-card.lead{grid-column:span 2}.arxiv-card.lead h3{font-size:clamp(1.5rem,2.6vw,2.1rem)}
-  .arxiv-meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-family:var(--mono);font-size:.68rem;color:var(--muted);margin:0}.arxiv-meta .cat{color:var(--accent);font-weight:700}
-  .arxiv-card h3{font-family:var(--serif);font-size:1.3rem;line-height:1.15;margin:0}.arxiv-card h3 a{text-decoration:none}.arxiv-card h3 a:hover{text-decoration:underline}
+  .arxiv-card{display:flex;flex-direction:column;gap:.8rem;padding:1.5rem;border:1px solid var(--line);border-radius:var(--radius-lg);background:var(--surface)}
+  .arxiv-card.lead{background:var(--violet-bg);color:var(--violet-ink);border-color:transparent}.arxiv-card.lead>p:not(.arxiv-meta),.arxiv-card.lead .arxiv-meta{color:inherit}.arxiv-card.lead .arxiv-links{border-color:var(--violet-chip)}
+    .arxiv-card.lead{grid-column:span 2}.arxiv-card.lead h3{font-size:clamp(1.35rem,2.2vw,1.65rem)}
+  .arxiv-meta{display:flex;flex-wrap:wrap;gap:.4rem .9rem;font-size:.82rem;font-weight:600;color:var(--muted);margin:0}.arxiv-meta .cat{color:var(--accent);font-weight:700}
+  .arxiv-card h3{font-weight:800;font-size:1.2rem;line-height:1.25;margin:0}.arxiv-card h3 a{text-decoration:none}.arxiv-card h3 a:hover{text-decoration:underline}
   .arxiv-card>p:not(.arxiv-meta){color:var(--muted);margin:0;flex:1;font-size:.95rem}
   .arxiv-links{display:flex;flex-wrap:wrap;gap:1rem;padding-top:.8rem;border-top:1px solid var(--line);font-weight:700;font-size:.9rem}.arxiv-links a{text-decoration:none}.arxiv-links a:hover{color:var(--accent)}
-  .badge{margin-left:.6rem;padding:.1rem .4rem;border:1px solid var(--line);border-radius:4px;color:var(--accent)}
+  .badge{margin-left:.6rem;padding:.1rem .55rem;border-radius:999px;background:var(--violet-bg);color:var(--violet-ink);font-weight:700}
   @media(max-width:960px){.arxiv-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
   @media(max-width:700px){.arxiv-grid,.section-head{grid-template-columns:1fr}.arxiv-card.lead{grid-column:auto}}
 </style>
