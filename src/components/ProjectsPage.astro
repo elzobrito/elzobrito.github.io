@@ -81,17 +81,26 @@ const byGroup = groupOrder.map((g) => ({ id: g, meta: groups[g], items: projects
   .group-index { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 2.5rem; }
   .group-index a { font-weight: 700; font-size: .9rem; text-decoration: none; padding: .45rem .9rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
   .group-index a:hover { border-color: var(--accent); color: var(--accent); }
-  .laco-feature { --laco: #b83a4b; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); gap: 2rem; align-items: center; padding: clamp(1.5rem,4vw,3.5rem); border-radius: var(--radius-lg); background: var(--coral-bg); color: var(--coral-ink); scroll-margin-top: 100px; }
-  :global(:root[data-theme="dark"]) .laco-feature { --laco: #ec8a98; }
+  /* Colors taken from the app itself (laco.elzobrito.com): deep green, gold and the pastel family dots. */
+  .laco-feature { --laco-green: #173f33; --laco-cream: #faf9f4; --laco-gold: #e7cf91; display: grid; grid-template-columns: minmax(0,1.3fr) minmax(220px,.7fr); gap: 2rem; align-items: center; padding: clamp(1.5rem,4vw,3.5rem); border-radius: var(--radius-lg); background: var(--laco-green); color: var(--laco-cream); scroll-margin-top: 100px; }
   .laco-copy h2 { font-weight: 800; font-size: clamp(2.2rem,4.5vw,3.6rem); letter-spacing: -.03em; line-height: 1.05; margin: 1rem 0; }
-  .laco-copy .tag { background: var(--coral-chip); color: var(--coral-ink); }
-  .laco-copy .stack li { color: var(--coral-ink); background: var(--coral-chip); }
-  .laco-copy > p { font-size: clamp(1.05rem,1.6vw,1.25rem); max-width: 620px; }
-  .laco-button { background: var(--laco); border-color: var(--laco); color: #fff; }
+  .laco-copy .tag { background: var(--laco-gold); color: var(--laco-green); }
+  .laco-copy .stack li { color: var(--laco-cream); background: rgba(250,249,244,.12); }
+  .laco-copy > p { font-size: clamp(1.05rem,1.6vw,1.25rem); max-width: 620px; color: #dce6dd; }
+  .laco-button { background: var(--laco-gold); border-color: var(--laco-gold); color: var(--laco-green); }
+  .laco-copy .button.secondary { color: var(--laco-cream); border-color: rgba(250,249,244,.55); }
+  .laco-copy .button.secondary:hover { border-color: var(--laco-cream); }
+  .laco-copy :focus-visible { outline-color: var(--laco-gold); }
   .laco-art { display: grid; place-items: center; }
-  .ring { position: relative; width: min(240px, 60vw); aspect-ratio: 1; border: 2px dashed color-mix(in srgb, var(--laco) 60%, transparent); border-radius: 50%; }
-  .ring span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; display: grid; place-items: center; border-radius: 50%; background: var(--ink); color: var(--paper); font-weight: 800; transform: rotate(calc(var(--i) * 72deg - 90deg)) translate(min(120px, 30vw)) rotate(calc(var(--i) * -72deg + 90deg)); }
-  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 3.5rem; color: var(--laco); }
+  .ring { position: relative; width: min(240px, 60vw); aspect-ratio: 1; border: 2px dashed color-mix(in srgb, var(--laco-gold) 70%, transparent); border-radius: 50%; }
+  .ring span { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; margin: -23px; display: grid; place-items: center; border-radius: 50%; background: var(--dot); color: var(--laco-green); font-weight: 800; transform: rotate(calc(var(--i) * 72deg - 90deg)) translate(min(120px, 30vw)) rotate(calc(var(--i) * -72deg + 90deg)); }
+  /* Each letter is a different family, so each gets its own pastel. */
+  .ring span:nth-of-type(1) { --dot: #c5e3d1; }
+  .ring span:nth-of-type(2) { --dot: #c3c8f0; }
+  .ring span:nth-of-type(3) { --dot: #e9a987; }
+  .ring span:nth-of-type(4) { --dot: #f0dfb7; }
+  .ring span:nth-of-type(5) { --dot: #da9d80; }
+  .ring b { position: absolute; inset: 0; display: grid; place-items: center; font-weight: 800; font-size: 3.5rem; color: var(--laco-gold); }
   .project-group { scroll-margin-top: 80px; }
   .project-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1rem; }
   .project-card { display: flex; flex-direction: column; gap: .8rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); }
