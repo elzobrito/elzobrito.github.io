@@ -1,7 +1,7 @@
 /*
  * Design tokens. Direction: a lab notebook kept in public.
- * Sage paper, green ink, one marigold highlighter. Source Serif 4 for headlines,
- * Figtree for reading and interface.
+ * Sage paper, green ink, one marigold highlighter. Nunito, the
+ * site's established typeface, for everything.
  */
 :root {
   color-scheme: light;
@@ -14,8 +14,8 @@
   --violet-bg: #ecebfb; --violet-ink: #3c3489; --violet-chip: #cfcaf4;
   --amber-bg: #fdf1d2; --amber-ink: #5e3c00; --amber-chip: #f8d58a;
   --radius-sm: 6px; --radius: 14px; --radius-lg: 22px;
-  --sans: "Figtree Variable", Figtree, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
-  --serif: "Source Serif 4 Variable", "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Nunito Variable", Nunito, ui-rounded, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --serif: var(--sans);
   --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
 }
 :root[data-theme="dark"] {
