@@ -11,13 +11,14 @@ const p = paths[locale];
 const pp = projectPaths[locale];
 const allPosts = (await getCollection('posts', ({ data }) => data.locale === locale))
   .sort((a, b) => b.data.published.valueOf() - a.data.published.valueOf());
-const recent = allPosts.slice(0, 3);
+const recent = allPosts.slice(0, 6);
 const blogPrefix = pt ? '/blog/' : '/en/blog/';
 const latestPaper = arxivPapers[0];
 
 // Each post gets a pastel tone derived from its first tag, so a topic keeps its color.
 const tones = ['coral', 'teal', 'violet', 'amber'] as const;
 const toneOf = (tag = '') => tones[[...tag.toLowerCase()].reduce((n, ch) => n + ch.charCodeAt(0), 0) % tones.length];
+const isoDay = (d: Date) => d.toISOString().slice(0, 10);
 const minutes = (body = '') => Math.max(1, Math.round(body.split(/\s+/).filter(Boolean).length / 200));
 const slugOf = (id: string) => id.split('/').pop();
 
@@ -28,7 +29,7 @@ const icons: Record<string, string> = {
   note: '<path d="M6 3h10l3 3v15H6zM9 9h6M9 13h6M9 17h4"/>',
 };
 const featured = [
-  { id: 'laco-secreto', icon: 'gift', tone: 'coral', href: pp.laco,
+  { id: 'laco-secreto', icon: 'gift', tone: 'laco', href: pp.laco,
     text: { pt: 'Amigo secreto entre famílias, sem ninguém tirar a própria família.', en: 'Secret Santa across families, nobody draws their own family.' } },
   { id: 'esaa-core', name: 'ESAA', icon: 'route', tone: 'teal', href: p.esaa,
     text: { pt: 'Agentes de código com escopo, revisão e histórico.', en: 'Coding agents with scope, review and history.' } },
@@ -44,9 +45,9 @@ const copy = pt ? {
   alternate: '/en/',
   hello: 'Oi, eu sou Elzo Brito',
   lede: 'Trabalho entre inteligência artificial, engenharia de software e educação. Escrevo sobre o que aprendo com agentes e IA no dia a dia e gosto de construir coisas pequenas que resolvem problemas reais, como o sorteio do amigo secreto entre famílias.',
-  news: 'Novidades', newsPost: 'Texto novo', newsApp: 'App novo',
-  writing: 'O que ando escrevendo', allPosts: `todos os ${allPosts.length} textos`, read: 'min de leitura',
-  built: 'Coisas que construí', allProjects: `todos os ${projects.length} projetos`,
+  newsApp: 'App novo no ar:', newsAppText: 'Laço Secreto.',
+  writing: 'O que ando escrevendo', writingNote: 'Um registro em ordem: o mais novo em cima.', allPosts: `Ler todos os ${allPosts.length} textos`, read: 'min de leitura',
+  built: 'Coisas que construí', allProjects: `Ver os ${projects.length} projetos`,
   research: 'Pesquisa', researchText: `${arxivPapers.length} artigos no arXiv sobre agentes, memória e governança. O mais recente fala de data centers no Brasil.`, researchCta: 'Ver publicações',
   talk: 'Vamos conversar?', talkText: 'Consultoria em IA aplicada, palestras ou uma troca de ideias sobre um desafio.', talkCta: 'Ver consultoria',
 } : {
@@ -55,9 +56,9 @@ const copy = pt ? {
   alternate: '/',
   hello: 'Hi, I’m Elzo Brito',
   lede: 'I work between artificial intelligence, software engineering and education. I write about what I learn from agents and AI day to day, and I like building small things that solve real problems, like a Secret Santa draw across families.',
-  news: 'What’s new', newsPost: 'New post', newsApp: 'New app',
-  writing: 'What I’m writing', allPosts: `all ${allPosts.length} posts`, read: 'min read',
-  built: 'Things I’ve built', allProjects: `all ${projects.length} projects`,
+  newsApp: 'New app out:', newsAppText: 'Laço Secreto.',
+  writing: 'What I’m writing', writingNote: 'A log in order: newest on top.', allPosts: `Read all ${allPosts.length} posts`, read: 'min read',
+  built: 'Things I’ve built', allProjects: `See all ${projects.length} projects`,
   research: 'Research', researchText: `${arxivPapers.length} arXiv papers on agents, memory and governance. The latest looks at data centers in Brazil.`, researchCta: 'See publications',
   talk: 'Shall we talk?', talkText: 'Applied AI consulting, talks, or a conversation about a challenge you have.', talkCta: 'See consulting',
 };
@@ -67,93 +68,112 @@ const latest = recent[0];
   <section class="wrap home-hero" id="sobre">
     <h1>{copy.hello}<span class="dot">.</span></h1>
     <p class="hello-lede">{copy.lede}</p>
-    <div class="news" aria-label={copy.news}>
-      <span class="news-label">{copy.news}</span>
-      {latest && <a href={`${blogPrefix}${slugOf(latest.id)}/`}><b>{copy.newsPost}:</b> {latest.data.title}</a>}
-      <a href={pp.laco}><b>{copy.newsApp}:</b> Laço Secreto</a>
-    </div>
+    <p class="news"><a href={pp.laco}><mark>{copy.newsApp}</mark> {copy.newsAppText}</a></p>
   </section>
 
   <section class="wrap home-block" id="escritos" aria-labelledby="writing-title">
-    <div class="block-head"><h2 id="writing-title">{copy.writing}</h2><a href={p.blog}>{copy.allPosts} →</a></div>
-    <div class="post-grid">
-      {recent.map((post, i) => (
-        <a class:list={['post-card', `tone-${toneOf(post.data.tags[0])}`, { lead: i === 0 }]} href={`${blogPrefix}${slugOf(post.id)}/`}>
-          <span class="chip">{post.data.tags[0] ?? 'Blog'}</span>
-          <h3>{post.data.title}</h3>
-          {i === 0 && <p>{post.data.description}</p>}
-          <span class="post-meta">{post.data.published.toLocaleDateString(pt ? 'pt-BR' : 'en-US', { day: 'numeric', month: 'short' })} · {minutes(post.body)} {copy.read}</span>
-        </a>
-      ))}
+    <div class="block-head">
+      <div><h2 id="writing-title">{copy.writing}</h2><p>{copy.writingNote}</p></div>
+      <a href={p.blog}>{copy.allPosts}</a>
     </div>
+    <ol class="log">
+      {recent.map((post, i) => (
+        <li class:list={['entry', { newest: i === 0 }]}>
+          <time class="mono" datetime={isoDay(post.data.published)}>{isoDay(post.data.published)}</time>
+          <div class="entry-body">
+            <h3><a href={`${blogPrefix}${slugOf(post.id)}/`}>{post.data.title}</a></h3>
+            {i < 3 && <p>{post.data.description}</p>}
+            <span class="entry-meta"><span class:list={['chip', `tone-${toneOf(post.data.tags[0])}`]}>{post.data.tags[0] ?? 'Blog'}</span> {minutes(post.body)} {copy.read}</span>
+          </div>
+        </li>
+      ))}
+    </ol>
   </section>
 
   <section class="wrap home-block" id="projetos" aria-labelledby="built-title">
-    <div class="block-head"><h2 id="built-title">{copy.built}</h2><a href={pp.index}>{copy.allProjects} →</a></div>
-    <div class="build-grid">
+    <div class="block-head"><h2 id="built-title">{copy.built}</h2><a href={pp.index}>{copy.allProjects}</a></div>
+    <ul class="builds">
       {featured.map((f) => (
-        <a class:list={['build-card', `tone-${f.tone}`]} href={f.href}>
+        <li class:list={['build', `tone-${f.tone}`]}>
           <span class="build-icon"><svg viewBox="0 0 24 24" aria-hidden="true" set:html={icons[f.icon]} /></span>
-          <h3>{f.name}</h3>
-          <p>{f.text[locale]}</p>
-        </a>
+          <div><h3><a href={f.href}>{f.name}</a></h3><p>{f.text[locale]}</p></div>
+        </li>
       ))}
-    </div>
+    </ul>
   </section>
 
   <section class="wrap home-block duo" id="contato">
-    <a class="duo-card" id="pesquisa" href={p.articles}>
+    <div class="duo-item" id="pesquisa">
       <h2>{copy.research}</h2>
       <p>{copy.researchText}</p>
-      <span class="duo-cta">{copy.researchCta} →</span>
-    </a>
-    <a class="duo-card" href={p.consulting}>
+      <a class="duo-cta" href={p.articles}>{copy.researchCta}</a>
+    </div>
+    <div class="duo-item talk">
       <h2>{copy.talk}</h2>
       <p>{copy.talkText}</p>
-      <span class="duo-cta">{copy.talkCta} →</span>
-    </a>
+      <a class="duo-cta" href={p.consulting}>{copy.talkCta}</a>
+    </div>
   </section>
   <span id="pesquisa-destaque" class="anchor-alias"></span><span id="atuacao" class="anchor-alias"></span><span id="consultorias" class="anchor-alias"></span>
 </BaseLayout>
 <style>
-  .home-hero { padding-block: clamp(3.5rem, 9vw, 7rem) 1rem; }
-  .home-hero h1 { font-size: clamp(2.6rem, 6.5vw, 5rem); font-weight: 800; letter-spacing: -.035em; line-height: 1.02; margin: 0; max-width: 900px; }
+  .home-hero { padding-block: clamp(3.5rem, 9vw, 7rem) .5rem; }
+  .home-hero h1 { font-size: clamp(2.8rem, 7vw, 5.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1; margin: 0; max-width: 14ch; }
   .dot { color: var(--accent); }
-  .hello-lede { font-size: clamp(1.1rem, 1.9vw, 1.35rem); color: var(--muted); max-width: 720px; margin: 1.3rem 0 0; }
-  .news { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1.25rem; margin-top: 2rem; padding: .8rem 1.1rem; border-radius: var(--radius); background: var(--amber-bg); color: var(--amber-ink); font-size: .95rem; }
-  .news-label { font-weight: 800; padding: .15rem .6rem; border-radius: 999px; background: var(--amber-chip); }
+  .hello-lede { font-size: clamp(1.1rem, 1.9vw, 1.3rem); color: var(--muted); max-width: 62ch; margin: 1.5rem 0 0; }
+  .news { margin: 1.8rem 0 0; font-size: 1rem; }
   .news a { text-decoration: none; }
   .news a:hover { text-decoration: underline; }
-  .home-block { margin-top: clamp(3rem, 6vw, 4.5rem); }
-  .block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: .5rem 1rem; margin-bottom: 1.2rem; }
-  .block-head h2 { font-size: clamp(1.5rem, 2.6vw, 2rem); font-weight: 800; letter-spacing: -.02em; margin: 0; }
-  .block-head a { color: var(--muted); font-weight: 700; text-decoration: none; }
-  .block-head a:hover { color: var(--accent); }
-  .tone-coral { --bg: var(--coral-bg); --fg: var(--coral-ink); --chip: var(--coral-chip); }
-  .tone-teal { --bg: var(--teal-bg); --fg: var(--teal-ink); --chip: var(--teal-chip); }
-  .tone-violet { --bg: var(--violet-bg); --fg: var(--violet-ink); --chip: var(--violet-chip); }
-  .tone-amber { --bg: var(--amber-bg); --fg: var(--amber-ink); --chip: var(--amber-chip); }
-  .post-grid { display: grid; grid-template-columns: 1.35fr 1fr 1fr; gap: 1rem; }
-  .post-card { display: flex; flex-direction: column; gap: .7rem; padding: 1.4rem; min-height: 230px; border-radius: var(--radius-lg); background: var(--bg); color: var(--fg); text-decoration: none; transition: transform .2s; }
-  .post-card:hover, .build-card:hover, .duo-card:hover { transform: translateY(-4px); }
-  .chip { align-self: flex-start; font-size: .75rem; font-weight: 800; padding: .2rem .65rem; border-radius: 999px; background: var(--chip); }
-  .post-card h3 { font-size: 1.2rem; font-weight: 800; line-height: 1.25; margin: 0; }
-  .post-card.lead h3 { font-size: clamp(1.4rem, 2.2vw, 1.75rem); }
-  .post-card p { margin: 0; font-size: .98rem; display: -webkit-box; -webkit-line-clamp: 3; line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
-  .post-card h3 { display: -webkit-box; -webkit-line-clamp: 4; line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
-  .post-meta { margin-top: auto; font-size: .85rem; font-weight: 600; }
-  .build-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
-  .build-card { display: flex; flex-direction: column; gap: .4rem; padding: 1.3rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); text-decoration: none; transition: transform .2s; }
-  .build-icon { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 14px; background: var(--bg); color: var(--fg); margin-bottom: .4rem; }
+  .news mark, .entry.newest time { background: var(--mark); color: var(--mark-ink); padding: .1em .35em; border-radius: var(--radius-sm); font-weight: 700; }
+  .home-block { margin-top: clamp(3.5rem, 7vw, 5.5rem); }
+  .block-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: .5rem 1.5rem; margin-bottom: 1.6rem; }
+  .block-head h2 { font-size: clamp(1.7rem, 3vw, 2.3rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.1; margin: 0; }
+  .block-head p { margin: .35rem 0 0; color: var(--muted); }
+  .block-head > a, .duo-cta { font-weight: 700; color: var(--accent); text-decoration-thickness: .1em; }
+  .tone-coral { --bg: var(--coral-bg); --fg: var(--coral-ink); }
+  .tone-teal { --bg: var(--teal-bg); --fg: var(--teal-ink); }
+  .tone-violet { --bg: var(--violet-bg); --fg: var(--violet-ink); }
+  .tone-amber { --bg: var(--amber-bg); --fg: var(--amber-ink); }
+  .tone-laco { --bg: #e6f1e8; --fg: #173f33; }
+
+  /* The writing log: an append-only timeline, newest on top. */
+  .log { list-style: none; margin: 0; padding: 0; position: relative; }
+  .log::before { content: ''; position: absolute; left: calc(var(--date-w) + 1.1rem); top: .6rem; bottom: .6rem; width: 2px; background: var(--line); }
+  .log { --date-w: 7.2rem; }
+  .entry { position: relative; display: grid; grid-template-columns: var(--date-w) minmax(0, 1fr); gap: 2.4rem; padding-block: 1.1rem; }
+  .entry::before { content: ''; position: absolute; left: calc(var(--date-w) + 1.1rem - 5px); top: 1.55rem; width: 12px; height: 12px; border-radius: 50%; background: var(--paper); border: 2px solid var(--muted); }
+  .entry.newest::before { background: var(--mark); border-color: var(--mark-ink); }
+  .entry time { font-size: .86rem; color: var(--muted); padding-top: .3rem; justify-self: start; height: fit-content; }
+  .entry h3 { margin: 0; font-size: clamp(1.15rem, 2vw, 1.4rem); font-weight: 750; line-height: 1.25; letter-spacing: -.01em; max-width: 46ch; }
+  .entry.newest h3 { font-size: clamp(1.4rem, 2.6vw, 1.9rem); }
+  .entry h3 a { text-decoration: none; }
+  .entry h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .entry p { margin: .45rem 0 0; color: var(--muted); max-width: 70ch; display: -webkit-box; -webkit-line-clamp: 2; line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .entry-meta { display: flex; align-items: center; gap: .7rem; margin-top: .6rem; font-size: .85rem; color: var(--muted); }
+  .chip { font-size: .76rem; font-weight: 700; padding: .12rem .5rem; border-radius: var(--radius-sm); background: var(--bg); color: var(--fg); }
+
+  .builds { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 3rem; }
+  .build { display: grid; grid-template-columns: auto 1fr; gap: 1rem; padding-block: 1.2rem; border-top: 1px solid var(--line); }
+  .build-icon { width: 46px; height: 46px; display: grid; place-items: center; border-radius: var(--radius); background: var(--bg); color: var(--fg); }
   .build-icon svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-  .build-card h3 { font-size: 1.1rem; font-weight: 800; margin: 0; }
-  .build-card p { margin: 0; color: var(--muted); font-size: .93rem; }
-  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
-  .duo-card { display: flex; flex-direction: column; gap: .5rem; padding: 1.5rem; border: 1px solid var(--line); border-radius: var(--radius-lg); background: var(--surface); text-decoration: none; transition: transform .2s; }
-  .duo-card h2 { font-size: 1.3rem; font-weight: 800; margin: 0; }
-  .duo-card p { margin: 0; color: var(--muted); }
-  .duo-cta { margin-top: auto; padding-top: .5rem; font-weight: 800; color: var(--accent); }
+  .build h3 { font-size: 1.15rem; font-weight: 750; margin: .1rem 0 .2rem; }
+  .build h3 a { text-decoration: none; }
+  .build h3 a:hover { text-decoration: underline; text-decoration-color: var(--accent); }
+  .build p { margin: 0; color: var(--muted); font-size: .95rem; }
+
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
+  .duo-item h2 { font-size: 1.5rem; font-weight: 800; margin: 0 0 .5rem; }
+  .duo-item p { margin: 0 0 .8rem; color: var(--muted); max-width: 48ch; }
+  .duo-item.talk { padding: 1.6rem 1.8rem; border-radius: var(--radius-lg); background: var(--teal-bg); color: var(--teal-ink); }
+  .duo-item.talk p { color: inherit; }
+  .duo-item.talk .duo-cta { color: inherit; }
   .anchor-alias { display: block; position: relative; top: -80px; visibility: hidden; }
-  @media (max-width: 960px) { .post-grid { grid-template-columns: 1fr 1fr; } .post-card.lead { grid-column: 1 / -1; } .build-grid { grid-template-columns: 1fr 1fr; } }
-  @media (max-width: 600px) { .post-grid, .build-grid, .duo { grid-template-columns: 1fr; } .post-card { min-height: 0; } }
+  @media (max-width: 760px) {
+    .log { --date-w: 0px; }
+    .log::before { left: 5px; }
+    .entry { grid-template-columns: 1fr; gap: .2rem; padding-left: 1.8rem; }
+    .entry::before { left: 0; top: 1.4rem; }
+    .builds, .duo { grid-template-columns: 1fr; gap: 0 0; }
+    .duo { gap: 2rem; }
+  }
 </style>
